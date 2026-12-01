@@ -1,0 +1,174 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "meta": {
+      ".read": true,
+      ".write": false
+    },
+    "adminCheck": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      ".write": false
+    },
+    "admin": {
+      ".read": false,
+      "hash": {
+        ".write": "root.child('resets').child(auth.uid).exists() || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val())",
+        ".validate": "newData.isString() && newData.val().length === 64"
+      },
+      "recovery": {
+        ".write": false
+      }
+    },
+    "resets": {
+      "$uid": {
+        ".read": false,
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('a0').isString() && newData.child('a0').val() === root.child('admin').child('recovery').child('a0').val() && newData.child('a1').isString() && newData.child('a1').val() === root.child('admin').child('recovery').child('a1').val() && newData.child('a2').isString() && newData.child('a2').val() === root.child('admin').child('recovery').child('a2').val()))"
+      }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('role').val() === 'admin' && newData.child('h').isString() && newData.child('h').val() === root.child('admin').child('hash').val()) || (newData.child('role').val() === 'student' && newData.child('phone').isString() && newData.child('h').isString() && newData.child('h').val() === root.child('users').child(newData.child('phone').val()).child('h').val()) || (newData.child('role').val() === 'guest' && newData.child('name').isString() && newData.child('name').val().length <= 50 && root.child('config').child('pub').child('guestsOpen').val() !== false))",
+        "role": {
+          ".validate": "newData.isString()"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 11"
+        },
+        "h": {
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "name": {
+          ".validate": "newData.isString()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$phone": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val())",
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && !data.exists() && newData.child('status').val() === 'pending' && newData.child('role').val() === 'student' && root.child('config').child('pub').child('regOpen').val() !== false)",
+        ".validate": "$phone.matches(/^01[0125][0-9]{8}$/) && newData.hasChildren(['name','phone','h','status','role']) && newData.child('phone').val() === $phone && newData.child('h').isString() && newData.child('h').val().length === 64",
+        "stats": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "wp": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "hist": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "rec": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "pw": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "h": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "srs": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "streak": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "lastSeen": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()"
+        },
+        "avatar": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val()",
+          ".validate": "newData.isString() && newData.val().length < 60000"
+        }
+      }
+    },
+    "assignments": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$id": {
+        ".validate": "newData.hasChildren(['title','lesson','due','minScore','mode'])"
+      }
+    },
+    "userSubs": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$phone": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val())",
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved')",
+        "$aid": {
+          ".validate": "newData.hasChildren(['pct','at'])"
+        }
+      }
+    },
+    "adminWords": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()"
+    },
+    "news": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()"
+    },
+    "config": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "pub": {
+        ".read": true
+      }
+    },
+    "adminNotifs": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$id": {
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).exists() && !data.exists())",
+        ".validate": "newData.hasChildren(['type','text','at'])"
+      }
+    },
+    "userWords": {
+      "$phone": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved')",
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved' && root.child('users').child($phone).child('perms').child('library').val() !== false)"
+      }
+    },
+    "userTexts": {
+      "$phone": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved')",
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved' && root.child('users').child($phone).child('perms').child('library').val() !== false)"
+      }
+    },
+    "recordings": {
+      "$phone": {
+        ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+        "$rid": {
+          ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $phone && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($phone).child('h').val() && root.child('users').child($phone).child('status').val() === 'approved' && !data.exists())",
+          ".validate": "newData.child('data').isString() && newData.child('data').val().length < 800000"
+        }
+      }
+    },
+    "devices": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$id": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+      }
+    },
+    "complaints": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()",
+      "$id": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || auth.uid === $id || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $id && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($id).child('h').val())",
+        ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || auth.uid === $id || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $id && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($id).child('h').val())"
+      }
+    },
+    "msgs": {
+      "$id": {
+        ".read": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || auth.uid === $id || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $id && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($id).child('h').val())",
+        "$mid": {
+          ".write": "(auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || (((auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'admin' && root.child('sessions').child(auth.uid).child('h').val() === root.child('admin').child('hash').val()) || auth.uid === $id || (auth != null && root.child('sessions').child(auth.uid).child('role').val() === 'student' && root.child('sessions').child(auth.uid).child('phone').val() === $id && root.child('sessions').child(auth.uid).child('h').val() === root.child('users').child($id).child('h').val())) && (newData.child('from').val() === 'user' || (data.exists() && newData.child('from').val() === data.child('from').val() && newData.child('text').val() === data.child('text').val())))"
+        }
+      }
+    }
+  }
+}

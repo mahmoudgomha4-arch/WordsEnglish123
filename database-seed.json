@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "ready": true
+  },
+  "adminCheck": true,
+  "admin": {
+    "hash": "8b5f9de86df05c8b9e99c28b6634d9766896ced5647fe8f3dbebb83ec578f05f",
+    "recovery": {
+      "a0": "630cc1f6880f551834599ce17c018a120fdee7b715fe010dffea5c23c2bec3b6",
+      "a1": "4d5ad06a7ddfd7b2ed86f434c143241d72467d434e96ae05521a22d1c740dd9e",
+      "a2": "83ab44ab91a107c94758c9b521d5320d4dfb3b836bb36e18a7a8358a62f603b7"
+    }
+  },
+  "config": {
+    "main": {
+      "geminiModel": "gemini-3.5-flash",
+      "momoAi": true,
+      "recordVoice": true
+    },
+    "pub": {
+      "regOpen": true,
+      "guestsOpen": true,
+      "announcement": "",
+      "groups": [
+        "6:00 صباحًا",
+        "2:00 ظهرًا",
+        "3:00 عصرًا",
+        "4:00 عصرًا",
+        "5:30 مساءً"
+      ]
+    }
+  }
+}

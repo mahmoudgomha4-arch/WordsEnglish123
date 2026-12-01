@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338CA">
+<meta name="mobile-web-app-capable" content="yes">
+<title>WordFlow</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="modulepreload" href="app.js">
+<script src="config.js" onerror="wfShow('config.js')"></script>
+<script>
+function wfShow(f){
+  var s=document.getElementById('splash');if(!s||document.documentElement.dataset.ready)return;
+  var why=(f==='config.js'||!window.WF_CONFIG)?'ملف config.js مش موجود أو فيه خطأ':'ملف app.js مش موجود أو ماتحملش';
+  s.innerHTML='<div style="max-width:340px;padding:20px;text-align:center;font-size:16px;line-height:1.7"><div style="font-size:44px">⚠️</div><b>تعذر تحميل التطبيق</b><p style="font-size:14px;opacity:.95">'+why+'. تأكد إنك رفعت كل ملفات المشروع في نفس المكان (index.html و app.js و config.js و style.css) من غير مجلدات إضافية، وإن الموقع شغال على https.</p><button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:12px;font-weight:700">إعادة المحاولة</button></div>';
+}
+setTimeout(function(){wfShow('')},8000);
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b dir="ltr">WordFlow</b></div>
+
+<!-- ======== الدخول ======== -->
+<div id="auth" hidden>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="auth-wrap">
+    <div class="brand">
+      <div class="wave big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 dir="ltr">Word<span>Flow</span></h1>
+      <p>ذاكر كلماتك بصوتك</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="seg" id="authTabs" role="tablist">
+        <button data-tab="login" class="on" role="tab">دخول</button>
+        <button data-tab="signup" role="tab">حساب جديد</button>
+        <button data-tab="guest" role="tab">ضيف</button>
+      </div>
+
+      <section class="av" data-v="login">
+        <form id="fLogin" novalidate>
+          <label>رقم الهاتف<input id="lPhone" inputmode="numeric" autocomplete="username" dir="ltr" maxlength="11" placeholder="01XXXXXXXXX"></label>
+          <label>كلمة السر<input id="lPass" type="password" autocomplete="current-password" dir="ltr"></label>
+          <p class="err" id="eLogin" role="alert"></p>
+          <button class="btn primary wide">دخول</button>
+        </form>
+        <p class="hint">لو دخلت من جهازك قبل كده، التطبيق بيفتح لوحده بدون تسجيل.</p>
+      </section>
+
+      <section class="av" data-v="signup" hidden>
+        <form id="fSignup" novalidate>
+          <label>الاسم رباعي<input id="sName" autocomplete="name" placeholder="الاسم الأول والثاني والثالث والرابع"></label>
+          <button type="button" class="admin-hint" id="adminHint1" hidden>🛡️ دخول الأدمن</button>
+          <label>رقم الهاتف<input id="sPhone" inputmode="numeric" dir="ltr" maxlength="11" placeholder="01XXXXXXXXX"></label>
+          <label>كلمة السر<input id="sPass" type="password" autocomplete="new-password" dir="ltr"></label>
+          <label>تأكيد كلمة السر<input id="sPass2" type="password" autocomplete="new-password" dir="ltr"></label>
+          <label>المجموعة (ميعاد الحصة)<select id="sGroup"></select></label>
+          <p class="err" id="eSignup" role="alert"></p>
+          <button class="btn primary wide">إنشاء حساب</button>
+        </form>
+        <p class="err" id="tSignupNote"></p>
+        <p class="thanks">شكرًا لمس خديجة 💜</p>
+      </section>
+
+      <section class="av" data-v="guest" hidden>
+        <form id="fGuest" novalidate>
+          <label>ادخل اسمك فقط<input id="gName" placeholder="اسمك"></label>
+          <button type="button" class="admin-hint" id="adminHint2" hidden>🛡️ دخول الأدمن</button>
+          <p class="err" id="eGuest" role="alert"></p>
+          <button class="btn primary wide">دخول كضيف</button>
+        </form>
+        <p class="err" id="tGuestNote"></p>
+        <p class="hint">الضيف يقدر يختبر نفسه بكلمات مس خديجة فقط.</p>
+      </section>
+
+      <section class="av" data-v="pending" hidden>
+        <div class="pend">
+          <div class="clock-anim" aria-hidden="true">⏳</div>
+          <h2 id="pendName">تم إنشاء حسابك</h2>
+          <p>انتظر موافقة الأدمن. تقدر تدخل كضيف لحد ما تتم الموافقة.</p>
+          <button class="btn primary wide" id="pendGuest">ادخل كضيف</button>
+          <button class="btn wide" id="pendOut">رجوع</button>
+        </div>
+      </section>
+
+      <section class="av" data-v="admin" hidden>
+        <form id="fAdmin" novalidate>
+          <h2 id="aTitle">🛡️ دخول الأدمن</h2>
+          <p id="aInfo" class="info" role="status"></p>
+          <label>كلمة السر<input id="aPass" type="password" autocomplete="current-password" dir="ltr"></label>
+          <p class="err" id="eAdmin" role="alert"></p>
+          <button class="btn primary wide" id="aSubmit">دخول</button>
+          <button type="button" class="link" id="aForgotLink" hidden>هل نسيت كلمة السر؟</button>
+          <button type="button" class="link" id="aBack">رجوع</button>
+        </form>
+      </section>
+
+      <section class="av" data-v="forgot" hidden>
+        <form id="fForgot" novalidate>
+          <h2>استرجاع كلمة السر</h2>
+          <div id="fqBox"></div>
+          <div id="fNewBox" hidden><label>كلمة السر الجديدة<input id="fNew" type="password" autocomplete="new-password" dir="ltr"></label><label>تأكيد كلمة السر<input id="fNew2" type="password" autocomplete="new-password" dir="ltr"></label></div>
+          <p class="err" id="eForgot" role="alert"></p>
+          <button class="btn primary wide" id="fSubmit">تأكيد الإجابات</button>
+          <button type="button" class="link" id="fBack">رجوع</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ======== التطبيق ======== -->
+<div id="app" hidden>
+  <header class="top">
+    <button id="btnBack" class="icon" aria-label="رجوع" hidden>→</button>
+    <h1 dir="ltr">Word<span>Flow</span></h1>
+    <button id="btnAdmin" class="admin-btn" hidden>🛡️ الأدمن<span id="adminBadge" class="badge" hidden></span></button>
+  </header>
+  <div id="banner"></div>
+  <main id="main"></main>
+  <nav id="nav" aria-label="التنقل">
+    <button data-page="home" class="on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>الرئيسية</button>
+    <button data-page="news"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>أخبار جديدة<i id="newsBadge" class="badge" hidden></i></button>
+    <button data-page="library"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4v16H5zM11 4h4v16h-4z"/><path d="m17 5 3 .8-3.2 14.2-3-.8"/></svg>مكتبتي</button>
+    <button data-page="account"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>حسابي</button>
+  </nav>
+</div>
+
+<div id="adminRoot" hidden></div>
+<div id="overlay" hidden></div>
+<button id="momoFab" class="fab" hidden aria-label="MOMO الذكاء الاصطناعي"><span class="fe">🤖</span><span class="ft">MOMO<small>الذكاء الاصطناعي</small></span></button>
+<div id="toast" role="status" hidden></div>
+
+<script type="module" src="app.js" onerror="wfShow('app.js')"></script>
+</body>
+</html>

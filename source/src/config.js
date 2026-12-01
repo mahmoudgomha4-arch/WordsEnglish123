@@ -1,0 +1,9 @@
+const C=window.WF_CONFIG;
+export const firebaseConfig=C.firebase;
+export const ADMIN_NAME=C.adminName;
+export const SAVE_PLAIN_PW=C.savePlainPw;
+export const GROUPS=C.groups;
+export const RECOVERY=C.recovery;
+export const GEMINI_DEFAULT_MODEL=C.geminiModel;
+export const GEMINI_FAST=C.geminiFast;
+export const GEMINI_FALLBACKS=C.geminiFallbacks;
